@@ -402,11 +402,15 @@ PATH="\${PATH}:\$FLUTTER_ROOT/bin:\${PUB_CACHE}/bin:\$HOME/.pub-cache/bin"
 if [ -n "\$PODS_ROOT" ] && [ -f "\$PODS_ROOT/FirebaseCrashlytics/run" ]; then
   # CocoaPods installation.
   PATH_TO_CRASHLYTICS_UPLOAD_SCRIPT="\$PODS_ROOT/FirebaseCrashlytics/run"
-elif [ -f "\${SRCROOT}/../build/ios/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run" ]; then
-  # Swift Package Manager installation. Flutter passes -clonedSourcePackagesDirPath
-  # pointing to "<project>/build/ios/SourcePackages", which is always populated
-  # regardless of Xcode's IDEPackageOnlyUseVersionsFromResolvedFile setting.
-  PATH_TO_CRASHLYTICS_UPLOAD_SCRIPT="\${SRCROOT}/../build/ios/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
+elif [ -f "\${SRCROOT}/../\${FLUTTER_BUILD_DIR:-build}/$platform/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run" ]; then
+  # Swift Package Manager installation. Since Flutter 3.44 the SPM checkouts are
+  # cloned into Flutter's build directory via -clonedSourcePackagesDirPath
+  # ("<project>/<build-dir>/$platform/SourcePackages") instead of Xcode's
+  # DerivedData. FLUTTER_BUILD_DIR comes from Generated.xcconfig (honors
+  # "flutter config --build-dir", defaults to "build") and is present for both
+  # regular and archive builds. SRCROOT is the "$platform" dir, so its parent is
+  # the Flutter project root (FLUTTER_APPLICATION_PATH).
+  PATH_TO_CRASHLYTICS_UPLOAD_SCRIPT="\${SRCROOT}/../\${FLUTTER_BUILD_DIR:-build}/$platform/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
 else
   # Fall back to the Xcode DerivedData directory in case Swift Package Manager
   # checkouts are not resolved relative to "\$BUILD_DIR" (older/alternative setups).
